@@ -1,24 +1,24 @@
-const { execute } = require("./ping")
-
 module.exports = {
     name: "menu",
-    async execute (sock, msgObj) {
+    description: "Menampilkan daftar perintah yang tersedia",
+    async execute(sock, msgObj, context) {
+        const { allCommands, sender } = context;
 
-    const menu = `*Bot Keselek Whiskas*
-author: irfikri0204
+        let menu = `*Bot Keselek Whiskas*\n`;
+        menu += `author: irfikri0204\n\n`;
+        menu += `*Daftar Fitur Bot:*\n`;
 
-*List Fitur Bot*
-1. !ping  | Biar dibalas Pong
-2. !menu  | Menampilkan Menu
-3. !s [reply foto/video]  | Set sticker
-4. !dl [url]  | Download media dari sosmed
+        // Ambil command unik
+        const uniqueCommands = Object.values(allCommands).filter(
+            (cmd, index, self) => self.findIndex(c => c.name === cmd.name) === index
+        );
 
-Jangan lupa follow ig @irfikri0204
-    `
-    const from = msgObj.key.remoteJid
+        uniqueCommands.forEach((cmd, i) => {
+            menu += `${i + 1}. .${cmd.name} | ${cmd.description || 'Tidak ada deskripsi'}\n`;
+        });
 
-    await sock.sendMessage(from, { 
-        text: menu
-     })
-}
+        menu += `\nJangan lupa follow ig @irfikri0204`;
+
+        await sock.sendMessage(sender, { text: menu }, { quoted: msgObj });
+    }
 }

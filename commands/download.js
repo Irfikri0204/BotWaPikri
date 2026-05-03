@@ -14,22 +14,37 @@ const PLATFORM_CONFIG = [
     { name: 'YouTube', hosts: ['youtube.com','youtu.be'], endpoint: 'youtube' },
 ]
 
-module.exports = {
+const bulbulJid = "6287864999125@s.whatsapp.net";
 
+function normalizeId(jid) {
+    if (!jid) return "";
+    return jid.split('@')[0].split(':')[0];
+}
+
+module.exports = {
+    
     name: "dl",
     aliases: ["download","ytdl"],
     description: "Download media dari berbagai platform",
 
     async execute(sock, msgObj, context) {
 
-        const sender = context.sender
-        const args = context.args
+        const { sender, realSender } = context
+        const isBulbul = normalizeId(realSender) === normalizeId(bulbulJid);
 
-        const url = args.trim()
+        let url = context.args
+
+        if (Array.isArray(url)) {
+            url = url.join(" ")
+        }
+
+        url = (url || "").trim()
+
 
         if(!url){
+            const msg = isBulbul ? "Sayangku bulbul, masukkan URL medianya ya..." : "Usage: .dl [url]";
             return sock.sendMessage(sender,{
-                text:"Usage: !dl [url]"
+                text: msg
             },{ quoted: msgObj })
         }
 
@@ -86,9 +101,13 @@ module.exports = {
                                 responseType:"arraybuffer"
                             })
 
+                            const caption = isBulbul 
+                                ? `Ini videonya sayangku, cintaku, bulbul ❤️`
+                                : `✅ ${platform.name} Download`;
+
                             await sock.sendMessage(sender,{
                                 video:Buffer.from(video.data),
-                                caption:`✅ ${platform.name} Download`
+                                caption: caption
                             },{ quoted: msgObj })
 
                             await sock.sendMessage(sender,{
@@ -115,9 +134,13 @@ module.exports = {
 
             if(fs.existsSync(outputPath)){
 
+                const caption = isBulbul 
+                    ? `Ini videonya sayangku, cintaku, bulbul ❤️`
+                    : `✅ Nih cuy videonya`;
+
                 await sock.sendMessage(sender,{
                     video: fs.readFileSync(outputPath),
-                    caption:`✅ Nih cuy videonya`
+                    caption: caption
                 },{ quoted: msgObj })
 
                 await sock.sendMessage(sender,{
@@ -134,8 +157,12 @@ module.exports = {
 
             console.log(err)
 
+            const errMsg = isBulbul 
+                ? `Maaf ya sayangku bulbul, downloadnya gagal...\n${err.message}`
+                : `❌ Gagal download\n${err.message}`;
+
             await sock.sendMessage(sender,{
-                text:`❌ Gagal download\n${err.message}`
+                text: errMsg
             },{ quoted: msgObj })
 
             await sock.sendMessage(sender,{

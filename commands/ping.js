@@ -1,5 +1,6 @@
 module.exports = {
     name: "ping",
+    description: "Cek respon bot (Pong!)",
 
     async execute(sock, msgObj) {
 
